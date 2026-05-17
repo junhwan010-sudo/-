@@ -1,0 +1,55 @@
+services:
+
+  db:
+    image: mysql:8.0
+    container_name: lotto_assignment_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE:      ${MYSQL_DATABASE}
+      MYSQL_USER:          ${MYSQL_USER}
+      MYSQL_PASSWORD:      ${MYSQL_PASSWORD}
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - lotto_assignment_data:/var/lib/mysql        
+    networks:
+      - lotto_assignment-net                        
+    healthcheck:                         
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:                               
+      context: .
+    container_name: lotto_assignment_web
+    restart: unless-stopped
+    ports:
+      - "8081:8000"                      
+    environment:
+      DJANGO_SECRET_KEY:    ${DJANGO_SECRET_KEY}
+      DJANGO_DEBUG:         ${DJANGO_DEBUG}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS}
+      MYSQL_HOST:     db                  
+      MYSQL_PORT:     "3306"
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER:     ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD}
+      DJANGO_SUPERUSER_EMAIL:    ${DJANGO_SUPERUSER_EMAIL}
+    depends_on:
+      db:
+        condition: service_healthy        
+    networks:
+      - lotto_assignment-net
+
+networks:
+  lotto_assignment-net:
+
+volumes:
+  lotto_assignment_data:

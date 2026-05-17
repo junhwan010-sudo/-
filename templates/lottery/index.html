@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}홈 - 6/45 로또{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h4>현재 판매중인 회차</h4>
+      {% if current_round %}
+        <p class="mb-1"><strong>{{ current_round.round_no }}회</strong></p>
+        <p class="text-muted mb-3">추첨 예정일: {{ current_round.draw_date|date:'Y-m-d H:i' }}</p>
+        {% if user.is_authenticated %}
+          <a href="{% url 'lottery:purchase' %}" class="btn btn-primary">번호 구매하기</a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-outline-primary">로그인 후 구매</a>
+        {% endif %}
+      {% else %}
+        <p class="text-muted">현재 판매중인 회차가 없습니다.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h4>최근 당첨 번호</h4>
+      {% if latest_winning %}
+        <p class="mb-1"><strong>{{ latest_winning.round.round_no }}회</strong></p>
+        <p class="text-muted mb-2">추첨일: {{ latest_winning.drawn_at|date:'Y-m-d H:i' }}</p>
+        {% with nums=latest_winning.numbers bonus=latest_winning.bonus %}
+          {% include 'lottery/_balls.html' %}
+        {% endwith %}
+      {% else %}
+        <p class="text-muted">아직 추첨된 회차가 없습니다.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card p-4 mt-4">
+  <h5>게임 안내</h5>
+  <ul class="mb-0">
+    <li>1~45 중 서로 다른 6개 번호를 선택합니다. (1게임 1,000원)</li>
+    <li>자동 구매 시 시스템이 무작위로 번호를 선택합니다.</li>
+    <li>당첨 등수: 1등(6개) / 2등(5개+보너스) / 3등(5개) / 4등(4개) / 5등(3개)</li>
+  </ul>
+</div>
+{% endblock %}

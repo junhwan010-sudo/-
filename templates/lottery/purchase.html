@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}번호 구매{% endblock %}
+
+{% block content %}
+<h3>번호 구매 — {{ current_round.round_no }}회</h3>
+<p class="text-muted">추첨 예정일: {{ current_round.draw_date|date:'Y-m-d H:i' }} · 1게임 1,000원</p>
+
+<form method="post" class="card p-4 mt-3" id="purchase-form">
+  {% csrf_token %}
+
+  <div class="mb-3">
+    <label class="form-label fw-bold">구매방식</label>
+    <div>
+      {% for radio in form.method %}
+        <div class="form-check form-check-inline">
+          {{ radio.tag }}
+          <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div id="manual-fields" class="row g-2">
+    <p class="text-muted small mb-0">수동 선택 시 1~45 사이의 서로 다른 번호 6개를 입력하세요.</p>
+    {% for f in form %}
+      {% if f.name|slice:":1" == 'n' %}
+        <div class="col-md-2 col-4">
+          <label class="form-label small">{{ f.label }}</label>
+          {{ f }}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  {% if form.errors %}
+    <div class="alert alert-danger mt-3 mb-0">
+      {% for field, errs in form.errors.items %}
+        {% for e in errs %}<div>{{ e }}</div>{% endfor %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="mt-4">
+    <button type="submit" class="btn btn-primary">구매하기</button>
+    <a href="{% url 'lottery:index' %}" class="btn btn-light">취소</a>
+  </div>
+</form>
+
+<script>
+  document.querySelectorAll('#manual-fields input[type=number]').forEach(el => {
+    el.classList.add('form-control');
+    el.setAttribute('min', 1); el.setAttribute('max', 45);
+  });
+
+  const radios = document.querySelectorAll('input[name="method"]');
+  const manualBox = document.getElementById('manual-fields');
+  function toggleManual() {
+    const v = document.querySelector('input[name="method"]:checked').value;
+    manualBox.style.display = (v === 'manual') ? 'flex' : 'none';
+  }
+  radios.forEach(r => r.addEventListener('change', toggleManual));
+  toggleManual();
+</script>
+{% endblock %}

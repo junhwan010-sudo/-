@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}당첨 확인{% endblock %}
+
+{% block content %}
+<h3>당첨 확인</h3>
+
+{% if not winning %}
+  <div class="alert alert-warning mt-3">추첨된 회차가 없습니다.</div>
+{% else %}
+  <div class="card p-4 mt-3">
+    <h5>{{ winning.round.round_no }}회 당첨번호</h5>
+    <p class="text-muted small mb-2">추첨일: {{ winning.drawn_at|date:'Y-m-d H:i' }}</p>
+    {% with nums=winning.numbers bonus=winning.bonus %}
+      {% include 'lottery/_balls.html' %}
+    {% endwith %}
+  </div>
+
+  <h5 class="mt-4">내 결과 ({{ winning.round.round_no }}회)</h5>
+  {% if not user_results %}
+    <p class="text-muted">해당 회차에 구매한 티켓이 없습니다.</p>
+  {% else %}
+    <div class="table-responsive">
+      <table class="table align-middle bg-white">
+        <thead class="table-light">
+          <tr><th>번호</th><th>구매방식</th><th>결과</th></tr>
+        </thead>
+        <tbody>
+          {% for r in user_results %}
+          <tr>
+            <td>
+              {% with nums=r.ticket.numbers %}
+                {% include 'lottery/_balls.html' %}
+              {% endwith %}
+            </td>
+            <td><span class="badge bg-secondary">{{ r.ticket.get_method_display }}</span></td>
+            <td>
+              {% if r.rank == 1 %}<span class="rank-badge rank-1">{{ r.rank_label }}</span>
+              {% elif r.rank == 2 %}<span class="rank-badge rank-2">{{ r.rank_label }}</span>
+              {% elif r.rank == 3 %}<span class="rank-badge rank-3">{{ r.rank_label }}</span>
+              {% elif r.rank == 4 or r.rank == 5 %}<span class="rank-badge rank-4">{{ r.rank_label }}</span>
+              {% else %}<span class="rank-badge rank-none">{{ r.rank_label }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endif %}
+
+<h5 class="mt-4">최근 추첨 회차</h5>
+<ul class="list-group">
+  {% for w in all_winnings %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <a href="{% url 'lottery:check_winning' w.round.round_no %}">{{ w.round.round_no }}회</a>
+      <span class="text-muted small">{{ w.drawn_at|date:'Y-m-d' }}</span>
+    </li>
+  {% empty %}
+    <li class="list-group-item text-muted">없음</li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}관리자 대시보드{% endblock %}
+
+{% block content %}
+<h3>관리자 대시보드</h3>
+
+<div class="row g-3 mt-2">
+  <div class="col-md-4">
+    <div class="card p-3">
+      <small class="text-muted">현재 판매중 회차</small>
+      <h4 class="mb-0">{% if open_round %}{{ open_round.round_no }}회{% else %}없음{% endif %}</h4>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <small class="text-muted">총 판매 건수</small>
+      <h4 class="mb-0">{{ total_tickets }}건</h4>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <small class="text-muted">총 매출액</small>
+      <h4 class="mb-0">{{ total_sales|floatformat:0 }}원</h4>
+    </div>
+  </div>
+</div>
+
+<div class="mt-4 d-flex gap-2">
+  {% if not open_round %}
+    <form method="post" action="{% url 'lottery:admin_create_round' %}">
+      {% csrf_token %}
+      <button class="btn btn-success">새 회차 생성</button>
+    </form>
+  {% else %}
+    <button class="btn btn-success" disabled>새 회차 생성 (현재 판매중 회차가 있음)</button>
+  {% endif %}
+</div>
+
+<h5 class="mt-4">최근 회차</h5>
+<div class="table-responsive">
+  <table class="table align-middle bg-white">
+    <thead class="table-light">
+      <tr><th>회차</th><th>추첨예정일</th><th>상태</th><th>판매수량</th><th>작업</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rounds %}
+      <tr>
+        <td><strong>{{ r.round_no }}회</strong></td>
+        <td>{{ r.draw_date|date:'Y-m-d H:i' }}</td>
+        <td>
+          {% if r.status == 'open' %}<span class="badge bg-primary">{{ r.get_status_display }}</span>
+          {% else %}<span class="badge bg-secondary">{{ r.get_status_display }}</span>
+          {% endif %}
+        </td>
+        <td>{{ r.ticket_count }}건</td>
+        <td>
+          <a href="{% url 'lottery:admin_sales' r.round_no %}" class="btn btn-sm btn-outline-primary">판매내역</a>
+          {% if r.status == 'open' %}
+            <a href="{% url 'lottery:admin_draw' r.round_no %}" class="btn btn-sm btn-warning">추첨</a>
+          {% else %}
+            <a href="{% url 'lottery:admin_results' r.round_no %}" class="btn btn-sm btn-outline-success">당첨내역</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-muted text-center">회차가 없습니다.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

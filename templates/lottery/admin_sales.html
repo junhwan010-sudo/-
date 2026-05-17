@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ round.round_no }}회 판매내역{% endblock %}
+
+{% block content %}
+<h3>{{ round.round_no }}회 판매내역</h3>
+<p class="text-muted">총 {{ ticket_count }}건 · 매출 {{ total_sales|floatformat:0 }}원 · 상태 {{ round.get_status_display }}</p>
+
+<div class="table-responsive">
+  <table class="table align-middle bg-white">
+    <thead class="table-light">
+      <tr><th>#</th><th>구매자</th><th>번호</th><th>방식</th><th>금액</th><th>구매시각</th></tr>
+    </thead>
+    <tbody>
+      {% for t in tickets %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ t.user.username }}</td>
+        <td>
+          {% with nums=t.numbers %}
+            {% include 'lottery/_balls.html' %}
+          {% endwith %}
+        </td>
+        <td>{{ t.get_method_display }}</td>
+        <td>{{ t.price }}원</td>
+        <td><small class="text-muted">{{ t.purchased_at|date:'Y-m-d H:i' }}</small></td>
+      </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-center text-muted">판매내역이 없습니다.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<a href="{% url 'lottery:admin_dashboard' %}" class="btn btn-light">← 대시보드</a>
+{% endblock %}

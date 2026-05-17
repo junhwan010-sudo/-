@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{ round.round_no }}회 추첨{% endblock %}
+
+{% block content %}
+<h3>{{ round.round_no }}회 추첨</h3>
+<p class="text-muted">아래 버튼을 클릭하면 1~45 중 무작위로 6개 + 보너스 1개를 추첨하여 결과를 저장합니다.</p>
+
+<div class="card p-4">
+  <form method="post">
+    {% csrf_token %}
+    <p><strong>주의:</strong> 추첨은 한 번만 실행할 수 있습니다.</p>
+    <button type="submit" class="btn btn-danger">추첨 실행</button>
+    <a href="{% url 'lottery:admin_dashboard' %}" class="btn btn-light">취소</a>
+  </form>
+</div>
+{% endblock %}

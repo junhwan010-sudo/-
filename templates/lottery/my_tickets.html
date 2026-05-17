@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}내 구매내역{% endblock %}
+
+{% block content %}
+<h3>내 구매내역</h3>
+
+{% if not rows %}
+  <div class="alert alert-info mt-3">구매내역이 없습니다. <a href="{% url 'lottery:purchase' %}">번호 구매</a>를 시작해보세요.</div>
+{% else %}
+  <div class="table-responsive mt-3">
+    <table class="table align-middle bg-white">
+      <thead class="table-light">
+        <tr>
+          <th>회차</th>
+          <th>구매 번호</th>
+          <th>방식</th>
+          <th>구매일</th>
+          <th>결과</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ row.ticket.round.round_no }}회</td>
+          <td>
+            {% with nums=row.ticket.numbers %}
+              {% include 'lottery/_balls.html' %}
+            {% endwith %}
+          </td>
+          <td><span class="badge bg-secondary">{{ row.ticket.get_method_display }}</span></td>
+          <td><small class="text-muted">{{ row.ticket.purchased_at|date:'Y-m-d H:i' }}</small></td>
+          <td>
+            {% if row.rank == 1 %}<span class="rank-badge rank-1">{{ row.rank_label }}</span>
+            {% elif row.rank == 2 %}<span class="rank-badge rank-2">{{ row.rank_label }}</span>
+            {% elif row.rank == 3 %}<span class="rank-badge rank-3">{{ row.rank_label }}</span>
+            {% elif row.rank == 4 or row.rank == 5 %}<span class="rank-badge rank-4">{{ row.rank_label }}</span>
+            {% else %}<span class="rank-badge rank-none">{{ row.rank_label }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

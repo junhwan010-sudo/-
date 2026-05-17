@@ -1,0 +1,12 @@
+# 셸 스크립트는 항상 LF 줄바꿈 (Linux 컨테이너에서 실행)
+# Windows에서 git이 자동으로 CRLF로 바꾸지 못하게 강제한다.
+# 이걸 안 두면 entrypoint.sh가 CRLF가 되어 컨테이너에서 'exec format error' 발생.
+*.sh        text eol=lf
+entrypoint.sh text eol=lf
+
+# Dockerfile 류도 LF 권장
+Dockerfile  text eol=lf
+*.dockerfile text eol=lf
+
+# 기본 텍스트 파일은 자동 감지
+* text=auto
